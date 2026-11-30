@@ -132,8 +132,16 @@ public class GameServerClient : MonoBehaviour
                         yield break;
                     }
 
+                    // Load player save after successful login
+                    yield return StartCoroutine(
+                        LoadPlayerSave(response.userId)
+                    );
+
                     // Jump to game scene
-                    SceneManager.LoadScene(gameSceneName);
+                    if (PlayerSaveManager.Instance.IsLoaded)
+                    {
+                        SceneManager.LoadScene(gameSceneName);
+                    }
                 }
                 else
                 {
@@ -159,6 +167,49 @@ public class GameServerClient : MonoBehaviour
         }
 
         loginButton.interactable = true;
+    }
+
+    private IEnumerator LoadPlayerSave(long userId)
+    {
+        string url = baseUrl + "/api/player/save/" + userId;
+
+        using (UnityWebRequest request = UnityWebRequest.Get(url))
+        {
+            yield return request.SendWebRequest();
+
+            if (request.result == UnityWebRequest.Result.Success)
+            {
+                SaveResponse response =
+                    JsonUtility.FromJson<SaveResponse>(
+                        request.downloadHandler.text);
+
+                if (response != null &&
+                    response.success &&
+                    response.saveData != null)
+                {
+                    // Hand save to save manager
+                    PlayerSaveManager.Instance.LoadSave(
+                        response.saveData
+                    );
+
+                    Debug.Log("存档读取成功");
+                }
+                else
+                {
+                    statusText.text = "存档数据无效";
+                    loginButton.interactable = true;
+                }
+            }
+            else
+            {
+                Debug.LogError(
+                    "存档读取失败：" + request.error
+                );
+
+                statusText.text = "读取存档失败";
+                loginButton.interactable = true;
+            }
+        }
     }
 
     public void showURL()
