@@ -66,7 +66,7 @@ public class GMCmd
         inventorySlotItems = InventorySlotData.Instance.LoadInventory();
         foreach (InventorySlotItem item in inventorySlotItems)
         {
-            Debug.Log(item);
+            Debug.Log(item.ToString());
         }
     }
 

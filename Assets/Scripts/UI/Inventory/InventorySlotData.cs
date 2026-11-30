@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class InventorySlotData
@@ -35,24 +36,52 @@ public class InventorySlotData
         {
             return items;
         }
-        if (PlayerPrefs.HasKey("InventorySaveData"))
+
+        //No save from database
+        if (PlayerSaveManager.Instance == null ||
+            !PlayerSaveManager.Instance.IsLoaded)
         {
-            string inventoryJson = PlayerPrefs.GetString("InventorySaveData");
-            InventorySlotData packageLocalData = JsonUtility.FromJson<InventorySlotData>(inventoryJson);
-            items = packageLocalData.items;
-            return items;
+            Debug.Log("No save in database, using default player data");
+            if (PlayerPrefs.HasKey("InventorySaveData"))
+            {
+                string inventoryJson = PlayerPrefs.GetString("InventorySaveData");
+                InventorySlotData packageLocalData = JsonUtility.FromJson<InventorySlotData>(inventoryJson);
+                items = packageLocalData.items;
+                return items;
+            }
+            else
+            {
+                items = new List<InventorySlotItem>();
+                return items;
+            }
         }
-        else
+
+        PlayerSaveData save = PlayerSaveManager.Instance.CurrentSave;
+        List<InventorySlotItem> inventoryList = new List<InventorySlotItem>();
+        for (int i = 0; i < save.inventory.Count; i++)
         {
-            items = new List<InventorySlotItem>();
-            return items;
+            InventorySaveItem item = save.inventory[i];
+            inventoryList.Add(new InventorySlotItem(item.itemId, item.num, item.exp));
         }
+        items = inventoryList;
+        return inventoryList;
     }
 }
 
 [System.Serializable]
 public class InventorySlotItem
 {
+    public InventorySlotItem()
+    {
+    }
+    public InventorySlotItem(int id, int count, int exp)
+    {
+        this.uid = System.Guid.NewGuid().ToString();
+        this.id = id;
+        this.num = count;
+        this.exp = exp;
+    }
+
     public string uid;
     public int id;
     public int num;
@@ -63,7 +92,7 @@ public class InventorySlotItem
     public bool isNew;
     public override string ToString()
     {
-        return string.Format("[id]:{0} [num]:{1}", id, num);
+        return string.Format("[id]:{0} [num]:{1} [exp]:{2}", id, num, exp);
     }
 
     private int getLevel(int exp)
