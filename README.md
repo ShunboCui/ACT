@@ -25,3 +25,12 @@ In my project, after the player logs in, I use a coroutine to load the save data
 
 UI animation inversed when timescale is 0. Prefabs->Panels->Inventory->InventorySlotUI-> animators, change Update Mode to Unscaled Time.
 
+## 文档
+
+- [项目总体介绍（中文）](Docs/ProjectOverview.zh.md)
+- [Project Overview](Docs/ProjectOverview.md)
+- [UI 框架（中文）](Docs/UIFramework.zh.md)
+- [UI Framework](Docs/UIFramework.md)
+- [玩家攻击状态（中文）](Docs/PlayerAttackState.zh.md)
+- [Player Attack State](Docs/PlayerAttackState.md)
+
