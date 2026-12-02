@@ -64,6 +64,44 @@ public class ItemDetailPanel : BasePanel
     {
         InitUIName();
         InitClick();
+        UIButtonVisualStyle.Apply(transform, false);
+        ApplyEnhanceLevelStyle();
+    }
+
+    private void ApplyEnhanceLevelStyle()
+    {
+        Text levelText = UIEnhanceLevelLabel.GetComponent<Text>();
+        if (levelText == null)
+        {
+            return;
+        }
+
+        RectTransform levelRect = levelText.rectTransform;
+        levelRect.sizeDelta = new Vector2(240f, 100f);
+        levelText.fontSize = 32;
+        levelText.fontStyle = FontStyle.Bold;
+        levelText.alignment = TextAnchor.MiddleCenter;
+        levelText.horizontalOverflow = HorizontalWrapMode.Overflow;
+        levelText.verticalOverflow = VerticalWrapMode.Overflow;
+        levelText.color = new Color(1f, 0.84f, 0.47f, 1f);
+
+        Shadow shadow = levelText.GetComponent<Shadow>();
+        if (shadow == null)
+        {
+            shadow = levelText.gameObject.AddComponent<Shadow>();
+        }
+        shadow.effectColor = new Color(0.02f, 0.04f, 0.08f, 0.82f);
+        shadow.effectDistance = new Vector2(2f, -3f);
+        shadow.useGraphicAlpha = true;
+
+        Outline outline = levelText.GetComponent<Outline>();
+        if (outline == null)
+        {
+            outline = levelText.gameObject.AddComponent<Outline>();
+        }
+        outline.effectColor = new Color(0.27f, 0.15f, 0.04f, 0.9f);
+        outline.effectDistance = new Vector2(1f, 1f);
+        outline.useGraphicAlpha = true;
     }
 
     private void RefreshUI()
@@ -172,7 +210,7 @@ public class ItemDetailPanel : BasePanel
     private void RefreshEnhanceLevel()
     {
         totalExpGain = 0;
-        UIEnhanceLevelLabel.GetComponent<Text>().text = "Level " + chosenItem.level.ToString();
+        UIEnhanceLevelLabel.GetComponent<Text>().text = "<size=24>LEVEL</size>\n<size=42>" + chosenItem.level.ToString() + "</size>";
     }
 
     private void ConfirmEnhance()
