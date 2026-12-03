@@ -41,6 +41,18 @@ public class EnemyControl : MonoBehaviour
     private void Awake()
     {
         enemyAnimator = gameObject.GetComponent<Animator>();
+        if (enemyAnimator == null || !enemyAnimator.enabled)
+        {
+            var childAnimators = gameObject.GetComponentsInChildren<Animator>(true);
+            foreach (var animator in childAnimators)
+            {
+                if (animator.enabled)
+                {
+                    enemyAnimator = animator;
+                    break;
+                }
+            }
+        }
         agent = gameObject.GetComponent<NavMeshAgent>();
         dropper = gameObject.GetComponent<MonsterDropper>();
     }
