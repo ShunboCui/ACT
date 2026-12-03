@@ -90,7 +90,7 @@ public class GameManager : MonoBehaviour
 
     public InventorySlotItem GetInventoryItemByUId(string uid)
     {
-        List<InventorySlotItem> DataList = GetInventorySaveData();
+        List<InventorySlotItem> DataList = InventorySlotData.Instance.LoadInventory();
         foreach (InventorySlotItem DataItem in DataList)
         {
             if (DataItem.uid == uid)
@@ -106,7 +106,7 @@ public class GameManager : MonoBehaviour
         return InventorySlotData.Instance.LoadInventory();
     }
 
-    public List<InventorySlotItem> GetSortedPackageLocalItems()
+    public List<InventorySlotItem> GetSortedInventorySlotItems()
     {
         List<InventorySlotItem> localItems = new List<InventorySlotItem>();
         localItems = InventorySlotData.Instance.LoadInventory();
@@ -144,7 +144,7 @@ public class GameManager : MonoBehaviour
             typeIds.Add(tableItems[i].id);
         }
 
-        List <InventorySlotItem> localItems = GetInventorySaveData();
+        List <InventorySlotItem> localItems = GetSortedInventorySlotItems();
         List<InventorySlotItem> res = new List<InventorySlotItem>();
         for (int i = 0; i < localItems.Count; i++) {
             if (typeIds.Contains(localItems[i].id)) {
@@ -288,13 +288,13 @@ public class InventoryItemComparer : IComparer<InventorySlotItem>
         PackageTableItem x = GameManager.Instance.GetPackageTableItemById(a.id);
         PackageTableItem y = GameManager.Instance.GetPackageTableItemById(b.id);
 
-        int starComparison = y.star.CompareTo(x.star);
+        int lvlComparison = b.level.CompareTo(a.level);
 
-        if (starComparison == 0)
+        if (lvlComparison == 0)
         {
-            int lvlComparison = b.level.CompareTo(a.level);
+            int starComparison = y.star.CompareTo(x.star);
 
-            if (lvlComparison == 0)
+            if (starComparison == 0)
             {
                 return y.id.CompareTo(x.id);
             }
@@ -302,7 +302,7 @@ public class InventoryItemComparer : IComparer<InventorySlotItem>
             return lvlComparison;
         }
 
-        return starComparison;
+        return lvlComparison;
     }
 }
 
