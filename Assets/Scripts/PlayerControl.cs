@@ -32,7 +32,7 @@ public class PlayerControl : MonoBehaviour
     private float RunAnimSpeed;
     //public float maxHP = 100.0f;
     //private float currentHP;
-    public bool isDead = false;
+    public bool immuneToDamage = false;
     private bool deadPlayed = false;
 
     private Vector3 NewMoveDirection;
@@ -59,7 +59,7 @@ public class PlayerControl : MonoBehaviour
     private GameObject[] enemyList;
     //private bool underAttack = false;
     //private Slider playerHealthBar;
-    private Text playerCurrentHealth;
+    //private Text playerCurrentHealth;
     private Text playerMaxHealth;
     private PlayerHealth playerHealth;
 
@@ -128,18 +128,22 @@ public class PlayerControl : MonoBehaviour
 
         this.playerStateMachine.Update();
         Dodge();
-        Dead();
+        //Dead();
         //MouseControl();
         //PlayerUIControl();
     }
 
     public void TakeDamage(int damage)
     {
-        if (isDead || dodge) return;
+        if (immuneToDamage || dodge) return;
         playerHealth.TakeDamage(damage);
         Debug.Log("Player health " + playerHealth.CurrentHP);
-        this.playerStateMachine.SwitchState(this.playerStateMachine.playerTakeDamageState);
         Instantiate(TakeDamageEffect, TakeDamageEffectPosition.position, TakeDamageEffectPosition.rotation);
+        if (playerHealth.CurrentHP <= 0)
+        {
+            this.playerStateMachine.SwitchState(this.playerStateMachine.playerDeadState);
+        }
+        else this.playerStateMachine.SwitchState(this.playerStateMachine.playerTakeDamageState);
     }
 
     public void Move(Vector3 direction)
@@ -359,17 +363,23 @@ public class PlayerControl : MonoBehaviour
         }
     }
 
+    /*
     private void Dead()
     {
-        if (playerHealth.CurrentHP <= 0 && !isDead)
+        if (playerHealth.CurrentHP <= 0 && !immuneToDamage)
         {
-            isDead = true;
+            immuneToDamage = true;
             PlayerAnimator.CrossFade("DieA", 0.1f);
             Invoke(nameof(OnDeath), 2.0f);
         }
+    }*/
+
+    public void ScheduleGameOver()
+    {
+        Invoke(nameof(OnDeath), 2f);
     }
 
-    private void OnDeath()
+    public void OnDeath()
     {
         //deadUI.SetActive(true);
         //backgroundUI.SetActive(true);

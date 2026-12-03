@@ -11,6 +11,8 @@ public class PlayerStateMachine : StateMachine
     public PlayerAttackState playerAttackState;
     public PlayerTakeDamageState playerTakeDamageState;
     public PlayerDodgeState playerDodgeState;
+    public PlayerDeadState playerDeadState;
+
     private bool quittingAttack;
     public PlayerStateMachine(PlayerControl playerControl)
     {
@@ -21,7 +23,7 @@ public class PlayerStateMachine : StateMachine
         playerAttackState = new PlayerAttackState(this);
         playerTakeDamageState = new PlayerTakeDamageState(this);
         playerDodgeState = new PlayerDodgeState(this);
-        //playerAttackState = new PlayerAttackState(this);
+        playerDeadState = new PlayerDeadState(this);
 
         SwitchState(playerIdleState);
     }
@@ -39,11 +41,4 @@ public class PlayerStateMachine : StateMachine
             playerControl.QuitAttackingState();
         }
     }
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        //SwitchState(playerIdleState);
-    }
-
 }
