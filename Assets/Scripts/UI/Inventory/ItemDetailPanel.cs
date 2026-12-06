@@ -41,7 +41,7 @@ public class ItemDetailPanel : BasePanel
     protected override void Awake()
     {
         base.Awake();
-        controller = new InventoryController();
+        controller = new InventoryController(InventorySlotData.Instance);
         InitUI();
         UIDetailsLayer.gameObject.SetActive(true);
         UIEnhanceLayer.gameObject.SetActive(false);
@@ -135,7 +135,7 @@ public class ItemDetailPanel : BasePanel
 
     private void RefreshDetailCard()
     {
-        chosenItem = GameManager.Instance.GetInventoryItemByUId(_chooseUid);
+        chosenItem = InventorySlotData.Instance.GetInventoryItemByUId(_chooseUid);
         UIDetailCard.GetComponent<ItemDetailCard>().Refresh(chosenItem, this);
     }
 

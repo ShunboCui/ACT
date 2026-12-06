@@ -13,6 +13,11 @@
 
 ## 开发日志
 
+### 2026-12-06
+
+- Move inventory methods from GameManager to InventorySlotData
+- FIX: removing empty material method in enhance panel. 
+
 ### 2026-12-03
 
 - Add player dead state.

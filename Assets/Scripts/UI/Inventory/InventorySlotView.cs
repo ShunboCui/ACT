@@ -50,7 +50,7 @@ public class InventorySlotView : MonoBehaviour, IPointerClickHandler, IPointerEn
     public void Refresh(InventorySlotItem inventorySlotItem, InventoryPanel uiParent)
     {
         this.inventorySlotItem = inventorySlotItem;
-        this.packageTableItem = GameManager.Instance.GetPackageTableItemById(inventorySlotItem.id);
+        this.packageTableItem = InventorySlotData.Instance.GetPackageTableItemById(inventorySlotItem.id);
         this.uiParent = uiParent;
 
         //Level info

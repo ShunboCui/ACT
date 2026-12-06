@@ -77,7 +77,7 @@ public class MonsterLootTableSO : ScriptableObject
         foreach (LootEntry entry in entries)
         {
             PackageTableItem item =
-                GameManager.Instance.GetPackageTableItemById(entry.itemId);
+                InventorySlotData.Instance.GetPackageTableItemById(entry.itemId);
 
             if (item == null)
             {

@@ -48,13 +48,14 @@ public class MaterialSlotView : MonoBehaviour, IPointerClickHandler
     public void Refresh(InventorySlotItem inventoryMaterialItem, ItemDetailPanel uiParent)
     {
         this.inventoryMaterialItem = inventoryMaterialItem;
-        this.packageTableItem = GameManager.Instance.GetPackageTableItemById(inventoryMaterialItem.id);
+        this.packageTableItem = InventorySlotData.Instance.GetPackageTableItemById(inventoryMaterialItem.id);
         this.uiParent = uiParent;
 
         //Image of the item
         Texture2D t = (Texture2D)Resources.Load(this.packageTableItem.imagePath);
         Sprite temp = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0, 0));
         UIIcon.GetComponent<Image>().sprite = temp;
+
         ResetCount();
     }
 

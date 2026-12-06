@@ -4,21 +4,22 @@ using UnityEngine;
 
 public class InventoryController
 {
-    public InventoryController()
+    public InventoryController(InventorySlotData inventorySlotData)
     {
-
+        this.inventorySlotData = inventorySlotData;
     }
-
+    private InventorySlotData inventorySlotData;
     public List<InventorySlotItem> GetItemsByType(int itemType)
     {
-        return GameManager.Instance.GetInventorySlotItemsByType(itemType);
+        return inventorySlotData.GetInventorySlotItemsByType(itemType);
     }
+
 
     public bool DeleteItems(List<string> selectedDeleteUid)
     {
         if (selectedDeleteUid == null || selectedDeleteUid.Count == 0)
             return false;
-        GameManager.Instance.DeletePackageItems(selectedDeleteUid);
+        inventorySlotData.DeletePackageItems(selectedDeleteUid);
         selectedDeleteUid.Clear();
         return true;
     }
@@ -35,16 +36,24 @@ public class InventoryController
                 materials.Find(x => x.uid == pair.Key);
 
             item.num -= pair.Value;
+            if (item.num <= 0){
+                RemoveEmptyMaterial(item.uid);
+            }
         }
 
         // Remove all items with amount 0
-        materials.RemoveAll(x => x.num <= 0);
+        //materials.RemoveAll(x => x.num <= 0);
 
         return true;
     }
 
     public void ConfirmWeaponEnhance(string weaponUid, int exp)
     {
-        GameManager.Instance.GetInventoryItemByUId(weaponUid).exp += exp;
+        inventorySlotData.GetInventoryItemByUId(weaponUid).exp += exp;
+    }
+
+    private void RemoveEmptyMaterial(string uid)
+    {
+        inventorySlotData.DeletePackageItem(uid);
     }
 }

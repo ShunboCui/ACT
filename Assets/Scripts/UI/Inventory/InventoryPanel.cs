@@ -88,7 +88,7 @@ public class InventoryPanel : BasePanel
     override protected void Awake()
     {
         base.Awake();
-        controller = new InventoryController();
+        controller = new InventoryController(InventorySlotData.Instance);
         InitUI();
     }
 
@@ -165,13 +165,13 @@ public class InventoryPanel : BasePanel
     private void RefreshDetail()
     {
         if (_chooseUid == null) return;
-        InventorySlotItem chosenItem = GameManager.Instance.GetInventoryItemByUId(_chooseUid);
+        InventorySlotItem chosenItem = InventorySlotData.Instance.GetInventoryItemByUId(_chooseUid);
         UIDetailCard.GetComponent<ItemDetailCard>().Refresh(chosenItem, this);
     }
 
     private void RefreshCount()
     {
-        UIWeaponCount.gameObject.GetComponent<Text>().text = "Weapon " + GameManager.Instance.GetInventorySlotItemsByType(GameConst.InventoryWeaponType).Count().ToString() + "/" + maxWeaponCount.ToString();
+        UIWeaponCount.gameObject.GetComponent<Text>().text = "Weapon " + InventorySlotData.Instance.GetInventorySlotItemsByType(GameConst.InventoryWeaponType).Count().ToString() + "/" + maxWeaponCount.ToString();
     }
 
     private void InitUIName()

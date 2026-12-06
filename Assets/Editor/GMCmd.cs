@@ -39,7 +39,7 @@ public class GMCmd
             {
                 uid = Guid.NewGuid().ToString(),
                 id = j,
-                num = 50,
+                num = 20,
                 exp = 0,
                 isNew = false
             };
@@ -81,7 +81,7 @@ public class GMCmd
     public static void SwitchWeapon()
     {
         //WeaponController.Instance.EquipWeapon(GameObject.Find("Player").GetComponent<PlayerControl>().Lions_Roar_Data);
-        InventorySlotItem firstWeaponItem = GameManager.Instance.GetFirstWeapon();
+        InventorySlotItem firstWeaponItem = InventorySlotData.Instance.GetFirstWeapon();
         WeaponController.Instance.EquipWeapon(firstWeaponItem);
     }
 
