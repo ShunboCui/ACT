@@ -39,7 +39,7 @@ public class WeaponController : MonoBehaviour
     public void EquipWeapon(InventorySlotItem equippedItem)
     {
         currentEquippedItem = equippedItem;
-        PackageTableItem packageTableItem = GameManager.Instance.GetPackageTableItemById(currentEquippedItem.id);
+        PackageTableItem packageTableItem = InventorySlotData.Instance.GetPackageTableItemById(currentEquippedItem.id);
         // 已经装备的是同一把武器
         if (currentWeaponData == packageTableItem)
         {

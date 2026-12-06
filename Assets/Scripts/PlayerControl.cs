@@ -105,7 +105,7 @@ public class PlayerControl : MonoBehaviour
         //LockMouse();
 
         //WeaponController.Instance.EquipWeapon(Freedom_Sworn_Data);
-        WeaponController.Instance.EquipWeapon(GameManager.Instance.GetFirstWeapon());
+        WeaponController.Instance.EquipWeapon(InventorySlotData.Instance.GetFirstWeapon());
     }
 
     private void OnDisable()
