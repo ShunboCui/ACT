@@ -10,13 +10,22 @@
 - [UI Framework](Docs/UIFramework.md)
 - [玩家攻击状态（中文）](Docs/PlayerAttackState.zh.md)
 - [Player Attack State](Docs/PlayerAttackState.md)
+- [背包系统（中文）](Docs/InventorySystem.zh.md)
+- [Inventory System](Docs/InventorySystem.md)
 
 ## 开发日志
 
 ### 2026-12-06
 
 - Move inventory methods from GameManager to InventorySlotData
-- FIX: removing empty material method in enhance panel. 
+- FIX: removing empty material method not working in enhance panel.
+- Moved material selection counts out of individual slots and into a dictionary on the weapon detail panel. Each click checks the selected count against the quantity in the inventory before adding one.
+- The panel returns the result of each click to the material slot. On success, the slot refreshes its selected and owned quantities.
+- On confirmation, the inventory controller calculates the total EXP gain, applies it to the weapon, and consumes the selected materials. The panel rebuilds the slots and selection dictionary from the remaining inventory, so depleted stacks disappear. It then refreshes the weapon level and detail card.
+- The Enhance button now appears only for weapons.
+
+- [ ] Handle deletion of the last weapon. Clear the selected UID and disable the detail action when the weapon list becomes empty.
+- [ ] Restore the food tab and its selected item when closing food details. The inventory currently switches to the weapon list while the detail card still shows the food.
 
 ### 2026-12-03
 

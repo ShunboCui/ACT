@@ -11,8 +11,7 @@ public class MaterialSlotView : MonoBehaviour, IPointerClickHandler
     private ItemDetailPanel uiParent;
     private PackageTableItem packageTableItem;
     private InventorySlotItem inventoryMaterialItem;
-    private int selectedCount;
-    private int totalCount;
+    //private int selectedCount;
 
 
     private void Awake()
@@ -56,27 +55,20 @@ public class MaterialSlotView : MonoBehaviour, IPointerClickHandler
         Sprite temp = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0, 0));
         UIIcon.GetComponent<Image>().sprite = temp;
 
-        ResetCount();
+        RefreshNumber();
     }
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (selectedCount >= totalCount) return;
-        selectedCount += 1;
-        uiParent.AddMaterialUidCount(inventoryMaterialItem.uid);
-        uiParent.totalExpGain += packageTableItem.expGain;
-        RefreshNumber();
-    }
-
-    private void ResetCount()
-    {
-        selectedCount = 0;
-        totalCount = inventoryMaterialItem.num;
-        RefreshNumber();
+        //if (selectedCount >= totalCount) return;
+        //selectedCount += 1;
+        bool addedCount = uiParent.TrySelectMaterial(inventoryMaterialItem.uid);
+        //uiParent.totalExpGain += packageTableItem.expGain;
+        if (addedCount) RefreshNumber();
     }
 
     private void RefreshNumber()
     {
-        UICount.GetComponent<Text>().text = selectedCount.ToString() + "/" + inventoryMaterialItem.num.ToString();
+        UICount.GetComponent<Text>().text = uiParent.materialUidSelectionPair[inventoryMaterialItem.uid].ToString() + "/" + inventoryMaterialItem.num.ToString();
     }
 }

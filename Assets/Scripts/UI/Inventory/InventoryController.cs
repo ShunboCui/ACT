@@ -47,9 +47,19 @@ public class InventoryController
         return true;
     }
 
-    public void ConfirmWeaponEnhance(string weaponUid, int exp)
+    public void ConfirmWeaponEnhance(string weaponUid, Dictionary<string, int> materialSelectionPair)
     {
-        inventorySlotData.GetInventoryItemByUId(weaponUid).exp += exp;
+        int totalExpGain = 0;
+        InventorySlotItem weaponData = inventorySlotData.GetInventoryItemByUId(weaponUid);
+        foreach (var materialPair in materialSelectionPair)
+        {
+            int materialTypeId = inventorySlotData.GetInventoryItemByUId(materialPair.Key).id;
+            int materialSingleExp = inventorySlotData.GetPackageTableItemById(materialTypeId).expGain;
+            int materialCount = materialPair.Value;
+            totalExpGain += materialSingleExp * materialCount;
+        }
+        weaponData.exp += totalExpGain;
+        Debug.Log("total exp gain: " + totalExpGain.ToString());
     }
 
     private void RemoveEmptyMaterial(string uid)
