@@ -106,7 +106,14 @@ public class InventoryVirtualGrid : MonoBehaviour
 
     private void CreatePool()
     {
-        while (slotPool.Count < requiredPoolCount)
+        slotPool = new List<InventorySlotView>();
+        for (int i = scrollContent.childCount - 1; i >= 0; i--)
+        {
+            GameObject childObject = scrollContent.GetChild(i).gameObject;
+            Destroy(childObject);
+        }
+
+        while (slotPool.Count <= requiredPoolCount)
         {
             GameObject slotObject = Instantiate(InventorySlotItemPrefab, scrollContent);
 
@@ -120,6 +127,21 @@ public class InventoryVirtualGrid : MonoBehaviour
             rect.sizeDelta = cellSize;
             slotObject.SetActive(false);
             slotPool.Add(slot);
+        }
+    }
+
+    private void OnScroll(Vector2 position)
+    {
+        float rowHeight = cellSize.y + cellSpacing.y;
+
+        float scrollY = Mathf.Max(0, scrollContent.anchoredPosition.y);
+
+        int startRow = Mathf.Max(0, Mathf.FloorToInt(scrollY / rowHeight) - bufferRows);
+
+        //Bind data only when crossing the row
+        if (startRow != lastStartRow)
+        {
+            RefreshVisibleItems();
         }
     }
 
@@ -173,20 +195,5 @@ public class InventoryVirtualGrid : MonoBehaviour
         }
 
         lastStartRow = startRow;
-    }
-
-    private void OnScroll(Vector2 position)
-    {
-        float rowHeight = cellSize.y + cellSpacing.y;
-
-        float scrollY = Mathf.Max(0, scrollContent.anchoredPosition.y);
-
-        int startRow = Mathf.Max(0, Mathf.FloorToInt(scrollY / rowHeight) - bufferRows);
-
-        //Bind data only when crossing the row
-        if (startRow != lastStartRow)
-        {
-            RefreshVisibleItems();
-        }
     }
 }
