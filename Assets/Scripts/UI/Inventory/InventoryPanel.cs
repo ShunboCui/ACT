@@ -130,8 +130,6 @@ public class InventoryPanel : BasePanel
             // Read the layout numbers before the grid layout gets disabled.
             GridLayoutGroup grid = scrollRect.content.GetComponent<GridLayoutGroup>();
             virtualGrid = UIScrollView.gameObject.AddComponent<InventoryVirtualGrid>();
-            virtualGrid.Setup(InventorySlotUIPrefab.GetComponent<InventorySlotView>(), BindSlot,
-                grid.cellSize, grid.spacing, grid.padding);
         }
     }
 
@@ -193,7 +191,7 @@ public class InventoryPanel : BasePanel
                 break;
 
             case InventoryScrollMode.Virtual:
-                foreach (InventorySlotView view in virtualGrid.ActiveSlots)
+                foreach (InventorySlotView view in virtualGrid.slotPool)
                 {
                     view.RefreshDeleteState();
                 }
@@ -224,7 +222,7 @@ public class InventoryPanel : BasePanel
                     RefreshScrollPooled(itemType);
                     break;
                 case InventoryScrollMode.Virtual:
-                    RefreshScrollVirtual(itemType);
+                    RefreshScrollVirtual(itemType, this);
                     break;
                 default:
                     RefreshScrollOriginal(itemType);
@@ -300,11 +298,10 @@ public class InventoryPanel : BasePanel
         scrollRect.verticalNormalizedPosition = 1f;
     }
 
-    private void RefreshScrollVirtual(int itemType)
+    private void RefreshScrollVirtual(int itemType, InventoryPanel uiParent)
     {
         currentItems = controller.GetItemsByType(itemType);
-        ResetSelection();
-        virtualGrid.SetItemCount(currentItems.Count, false);
+        virtualGrid.RefreshScroll(currentItems, this);
     }
 
     private void RefreshScrollOriginal(int itemType)

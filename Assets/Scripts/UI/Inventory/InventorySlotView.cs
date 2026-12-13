@@ -18,7 +18,7 @@ public class InventorySlotView : MonoBehaviour, IPointerClickHandler, IPointerEn
 
     private InventorySlotItem inventorySlotItem;
     private PackageTableItem packageTableItem;
-    private InventoryPanel uiParent;
+    private InventoryPanel inventoryPanelUI;
 
     // When true, item icons are created once per image path and reused.
     // false keeps the old behaviour (a new Sprite on every Refresh, which is
@@ -102,11 +102,11 @@ public class InventorySlotView : MonoBehaviour, IPointerClickHandler, IPointerEn
         //UIMouseOverAnimation.gameObject.SetActive(false);
     }
 
-    public void Refresh(InventorySlotItem inventorySlotItem, InventoryPanel uiParent)
+    public void Refresh(InventorySlotItem inventorySlotItem, InventoryPanel inventoryPanelUI)
     {
         this.inventorySlotItem = inventorySlotItem;
         this.packageTableItem = GameManager.Instance.GetPackageTableItemById(inventorySlotItem.id);
-        this.uiParent = uiParent;
+        this.inventoryPanelUI = inventoryPanelUI;
 
         //Level info
         UILevel.GetComponent<Text>().text = "Lv. " + this.inventorySlotItem.level.ToString();
@@ -142,20 +142,20 @@ public class InventorySlotView : MonoBehaviour, IPointerClickHandler, IPointerEn
 
     public void RefreshDeleteState()
     {
-        List<string> selected = uiParent.selectedDeleteUid;
+        List<string> selected = inventoryPanelUI.selectedDeleteUid;
         UIDeleteSelect.gameObject.SetActive(selected != null && selected.Contains(this.inventorySlotItem.uid));
     }
 
     public void OnPointerClick(PointerEventData eventData)
     {
         UISelectAnimation.gameObject.SetActive(true);
-        if (uiParent.curMode == PackageMode.delete)
+        if (inventoryPanelUI.curMode == PackageMode.delete)
         {
-            uiParent.AddSelectDeleteUid(this.inventorySlotItem.uid);
+            inventoryPanelUI.AddSelectDeleteUid(this.inventorySlotItem.uid);
         }
         UISelectAnimation.GetComponent<Animator>().SetTrigger("In");
-        uiParent.HighlightUid = this.inventorySlotItem.uid;
-        uiParent.ChooseUID = this.inventorySlotItem.uid;
+        inventoryPanelUI.HighlightUid = this.inventorySlotItem.uid;
+        inventoryPanelUI.ChooseUID = this.inventorySlotItem.uid;
         Debug.Log("Mouse click");
     }
 
