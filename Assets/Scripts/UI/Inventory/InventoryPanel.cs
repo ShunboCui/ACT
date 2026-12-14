@@ -89,7 +89,7 @@ public class InventoryPanel : BasePanel
         }
         set {
             _chooseUid = value;
-            //RefreshDetail();
+            RefreshDetail();
         }
     }
 
@@ -474,8 +474,8 @@ public class InventoryPanel : BasePanel
     private void BenchAdd50Items()
     {
         if (!BenchReady()) return;
-        List<InventorySlotItem> items = GameManager.Instance.GetInventorySaveData();
-        List<PackageTableItem> weapons = GameManager.Instance.GetPackageTableByType(GameConst.InventoryWeaponType);
+        List<InventorySlotItem> items = InventorySlotData.Instance.GetInventorySaveData();
+        List<PackageTableItem> weapons = InventorySlotData.Instance.GetPackageTableByType(GameConst.InventoryWeaponType);
         for (int i = 0; i < 50; i++)
         {
             items.Add(new InventorySlotItem()
@@ -494,8 +494,8 @@ public class InventoryPanel : BasePanel
     private void BenchAddItems()
     {
         if (!BenchReady()) return;
-        List<InventorySlotItem> items = GameManager.Instance.GetInventorySaveData();
-        List<PackageTableItem> weapons = GameManager.Instance.GetPackageTableByType(GameConst.InventoryWeaponType);
+        List<InventorySlotItem> items = InventorySlotData.Instance.GetInventorySaveData();
+        List<PackageTableItem> weapons = InventorySlotData.Instance.GetPackageTableByType(GameConst.InventoryWeaponType);
         for (int i = 0; i < 500; i++)
         {
             items.Add(new InventorySlotItem()
@@ -514,7 +514,7 @@ public class InventoryPanel : BasePanel
     private void BenchRemoveItems()
     {
         if (!BenchReady()) return;
-        GameManager.Instance.GetInventorySaveData().RemoveAll(x => x.uid.StartsWith("bench-"));
+        InventorySlotData.Instance.GetInventorySaveData().RemoveAll(x => x.uid.StartsWith("bench-"));
         RefreshUI();
     }
 #endif
