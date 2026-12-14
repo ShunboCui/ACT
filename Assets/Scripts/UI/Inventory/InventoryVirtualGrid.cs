@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 public class InventoryVirtualGrid : MonoBehaviour
 {
-    [SerializeField] private int bufferRows = 1;
+    [SerializeField] private int bufferRowsCount = 1;
 
     private ScrollRect inventoryScrollRect;
     private RectTransform scrollContent;
@@ -18,12 +18,13 @@ public class InventoryVirtualGrid : MonoBehaviour
     private Vector2 cellSize;
     private Vector2 cellSpacing;
     private RectOffset cellPadding;
+    private float rowHeight;
 
     private int columnCount;
     private int poolRowCount;
     private int requiredPoolCount;
 
-    private int lastStartRow = -1;
+    private int previousTopRow = -1;
     private InventoryPanel uiParent;
     private List<InventorySlotItem> currentItems = new List<InventorySlotItem>();
     public List<InventorySlotView> slotPool = new List<InventorySlotView>();
@@ -54,11 +55,9 @@ public class InventoryVirtualGrid : MonoBehaviour
             gridLayout.padding.top,
             gridLayout.padding.bottom
             );
+        rowHeight = cellSize.y + cellSpacing.y;
 
         gridLayout.enabled = false;
-        scrollContent.anchorMin = new Vector2(0, 1);
-        scrollContent.anchorMax = new Vector2(1, 1);
-        scrollContent.pivot = new Vector2(0.5f, 1);
 
         inventoryScrollRect.onValueChanged.AddListener(OnScroll);
     }
@@ -71,7 +70,7 @@ public class InventoryVirtualGrid : MonoBehaviour
 
         CalculateLayout();
         CreatePool();
-        lastStartRow = -1;
+        previousTopRow = -1;
         RefreshVisibleItems();
     }
 
@@ -87,14 +86,11 @@ public class InventoryVirtualGrid : MonoBehaviour
         else
         {
             //Calculate for column count
-            columnCount = Mathf.Max(
-                1,
-                Mathf.FloorToInt((availableWidth + cellSpacing.x) / (cellSize.x + cellSpacing.x)));
+            columnCount = Mathf.Max(1, Mathf.FloorToInt((availableWidth + cellSpacing.x) / (cellSize.x + cellSpacing.x)));
         }
 
-        float rowHeight = cellSize.y + cellSpacing.y;
         //Visible row count
-        poolRowCount = Mathf.CeilToInt(scrollViewport.rect.height / rowHeight) + bufferRows * 2 + 1;
+        poolRowCount = Mathf.CeilToInt(scrollViewport.rect.height / rowHeight) + bufferRowsCount * 2;
 
         requiredPoolCount = Mathf.Min(poolRowCount * columnCount, currentItems.Count);
 
@@ -117,29 +113,28 @@ public class InventoryVirtualGrid : MonoBehaviour
         {
             GameObject slotObject = Instantiate(InventorySlotItemPrefab, scrollContent);
 
-            InventorySlotView slot = slotObject.GetComponent<InventorySlotView>();
-
             RectTransform rect = slotObject.GetComponent<RectTransform>();
-
             rect.anchorMin = new Vector2(0, 1);
             rect.anchorMax = new Vector2(0, 1);
             rect.pivot = new Vector2(0, 1);
             rect.sizeDelta = cellSize;
             slotObject.SetActive(false);
+
+            InventorySlotView slot = slotObject.GetComponent<InventorySlotView>();
             slotPool.Add(slot);
         }
     }
 
     private void OnScroll(Vector2 position)
     {
-        float rowHeight = cellSize.y + cellSpacing.y;
-
+        //Position gain on Y axis
         float scrollY = Mathf.Max(0, scrollContent.anchoredPosition.y);
 
-        int startRow = Mathf.Max(0, Mathf.FloorToInt(scrollY / rowHeight) - bufferRows);
+        int topRow = Mathf.Max(0, Mathf.FloorToInt(scrollY / rowHeight));
+        //Debug.Log("Scroll distance: " + scrollY + "row on the top: " + topRow);
 
         //Bind data only when crossing the row
-        if (startRow != lastStartRow)
+        if (topRow != previousTopRow)
         {
             RefreshVisibleItems();
         }
@@ -147,17 +142,13 @@ public class InventoryVirtualGrid : MonoBehaviour
 
     private void RefreshVisibleItems()
     {
-        float rowHeight = cellSize.y + cellSpacing.y;
-
         //Current distance that content scrolled down
         float scrollY = Mathf.Max(0, scrollContent.anchoredPosition.y);
 
         //Calculate for the first row
-        int startRow = Mathf.Max(
-            0,
-            Mathf.FloorToInt(scrollY / rowHeight) - bufferRows);
+        int topRow = Mathf.Max(0, Mathf.FloorToInt(scrollY / rowHeight));
 
-        int startIndex = startRow * columnCount;
+        int startIndex = topRow * columnCount;
 
         for (int i = 0; i < slotPool.Count; i++)
         {
@@ -166,7 +157,7 @@ public class InventoryVirtualGrid : MonoBehaviour
             if (i >= requiredPoolCount)
             {
                 slot.gameObject.SetActive(false);
-                continue;
+                break;
             }
 
             int itemIndex = startIndex + i;
@@ -175,7 +166,7 @@ public class InventoryVirtualGrid : MonoBehaviour
             if (itemIndex >= currentItems.Count)
             {
                 slot.gameObject.SetActive(false);
-                continue;
+                break;
             }
 
             InventorySlotItem item = currentItems[itemIndex];
@@ -187,13 +178,13 @@ public class InventoryVirtualGrid : MonoBehaviour
             RectTransform rect = slot.GetComponent<RectTransform>();
             rect.anchoredPosition = new Vector2(
                 cellPadding.left + column * (cellSize.x + cellSpacing.x),
-                -cellPadding.top - row * (cellSize.y + cellSpacing.y)
+                - cellPadding.top - row * (cellSize.y + cellSpacing.y)
                 );
 
             //Bind item data
             slot.Refresh(item, uiParent);
         }
 
-        lastStartRow = startRow;
+        previousTopRow = topRow;
     }
 }
