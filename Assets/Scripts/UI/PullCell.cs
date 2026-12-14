@@ -40,7 +40,7 @@ public class PullCell : MonoBehaviour
     public void Refresh(InventorySlotItem packageLocalItem, WishPanel uiParent)
     {
         this.inventorySlotItem = packageLocalItem;
-        this.packageTableItem = GameManager.Instance.GetPackageTableItemById(packageLocalItem.id);
+        this.packageTableItem = InventorySlotData.Instance.GetPackageTableItemById(packageLocalItem.id);
         this.uiParent = uiParent;
 
 

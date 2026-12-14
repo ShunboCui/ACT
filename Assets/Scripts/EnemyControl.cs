@@ -32,6 +32,7 @@ public class EnemyControl : MonoBehaviour
     public GameObject TakeDamageEffect;
     private Transform TakeDamageEffectPosition;
     private Slider enemyHealthBar;
+    public MonsterDropper dropper;
     public bool IsDead
     {
         get { return isDead; }
@@ -40,7 +41,20 @@ public class EnemyControl : MonoBehaviour
     private void Awake()
     {
         enemyAnimator = gameObject.GetComponent<Animator>();
+        if (enemyAnimator == null || !enemyAnimator.enabled)
+        {
+            var childAnimators = gameObject.GetComponentsInChildren<Animator>(true);
+            foreach (var animator in childAnimators)
+            {
+                if (animator.enabled)
+                {
+                    enemyAnimator = animator;
+                    break;
+                }
+            }
+        }
         agent = gameObject.GetComponent<NavMeshAgent>();
+        dropper = gameObject.GetComponent<MonsterDropper>();
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -65,7 +79,7 @@ public class EnemyControl : MonoBehaviour
             enemyStateMachine.Update();
         }
         //EnemyStateController();
-        Dead();
+        //Dead();
         UIControl();
     }
 
@@ -79,6 +93,7 @@ public class EnemyControl : MonoBehaviour
         }
     }
 
+    /*
     private void EnemyStateController()
     {
         if (!isDead)
@@ -133,7 +148,7 @@ public class EnemyControl : MonoBehaviour
                     break;
             }
         }
-    }
+    }*/
 
     public void EnemyAttack()
     {
@@ -170,17 +185,25 @@ public class EnemyControl : MonoBehaviour
     {
         if (isDead) return;
         currentHP -= damage;
+        Instantiate(TakeDamageEffect, TakeDamageEffectPosition.position, TakeDamageEffectPosition.rotation);
         //Debug.Log("Enemy taking damage: " + damage.ToString());
 
-        StartUnderAttackAnim();
-        this.enemyAnimator.CrossFade("get_hit", 0.1f);
-        Instantiate(TakeDamageEffect, TakeDamageEffectPosition.position, TakeDamageEffectPosition.rotation);
+        if (currentHP <= 0)
+        {
+            enemyStateMachine.SwitchState(enemyStateMachine.enemyDeadState);
+            Destroy(this.gameObject, 3f);
+        }
+        //StartUnderAttackAnim();
+        else this.enemyAnimator.CrossFade("get_hit", 0.1f);
     }
 
+    /*
     private void StartUnderAttackAnim()
     {
         enemyAnimator.SetBool("TakingDamage", true);
     }
+    */
+
     private void EndUnderAttackAnim()
     {
         enemyAnimator.SetBool("TakingDamage", false);
@@ -193,6 +216,7 @@ public class EnemyControl : MonoBehaviour
             isDead = true;
             enemyAnimator.CrossFade("dead_02", 0.1f);
             GetComponent<QuestEnemyContext>()?.ReportDeath();
+            dropper?.DropLoot();
             Destroy(this.gameObject, 3f);
         }
     }

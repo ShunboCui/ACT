@@ -17,8 +17,11 @@ MonoBehaviour:
     type: 0
     star: 1
     name: Dull Blade
-    description: dddd
-    skillsDescription: dddddd
+    description: Travels are full of meetings and partings. Perhaps the only trusty
+      and inseparable companions of a Traveler, Are the sword in their hand and the
+      dream in their heart.
+    skillsDescription: 'Mistsplitter''s Edge Gain a 12% Elemental DMG Bonus for all
+      elements and receive the might of the Mistsplitter''s Emblem. '
     imagePath: Image/UI/Weapon/Weapon_01
     modelPath: Prefabs/Weapon/Dull_Blade
     expGain: 0
@@ -28,7 +31,8 @@ MonoBehaviour:
     type: 0
     star: 1
     name: Freedom-Sworn
-    description: bbbbb
+    description: 'People would once raise a toast to a traveler''s song that was
+      thusly sung:'
     skillsDescription: 'Revolutionary Chorale: A part of the "Millennial Movement"
       that wanders amidst the winds. Increases DMG by 10%. When the character wielding
       this weapon triggers Elemental Reactions, they gain a Sigil of Rebellion. This
@@ -49,8 +53,9 @@ MonoBehaviour:
     type: 0
     star: 1
     name: Cool Steel
-    description: aaaaa
-    skillsDescription: aaaaaa
+    description: A sturdy steel sword forged by the method of folding.
+    skillsDescription: Bane of Water and Ice Increases DMG against opponents affected
+      by Hydro or Cryo by 12%.
     imagePath: Image/UI/Weapon/Weapon_03
     modelPath: Prefabs/Weapon/Cool_Steel
     expGain: 0
@@ -60,7 +65,8 @@ MonoBehaviour:
     type: 0
     star: 1
     name: Musou Isshin
-    description: cccccc
+    description: The Musou Isshin is a legendary sword that was originally created
+      from Makoto's divine might.
     skillsDescription: 'Obtain 12~24% All Elemental DMG Bonus. When other nearby
       party members use Elemental Skills, the character equipping this weapon will
       gain 1 Wavespike stack. Max 2 stacks. This effect can be triggered once every
@@ -76,8 +82,9 @@ MonoBehaviour:
     type: 0
     star: 1
     name: "Li\xADon's Roar"
-    description: eeee
-    skillsDescription: eeeeee
+    description: Rumored to be a legendary sword of Liyue.
+    skillsDescription: Bane of Fire and Thunder Increases DMG against enemies affected
+      by Pyro or Electro by 20%.
     imagePath: Image/UI/Weapon/Weapon_05
     modelPath: Prefabs/Weapon/Lions_Roar
     expGain: 0
@@ -87,7 +94,7 @@ MonoBehaviour:
     type: 2
     star: 0
     name: Enhancement Ore
-    description: eeee
+    description: Enhance material
     skillsDescription: Weapon EXP material. Gives 400 EXP.
     imagePath: Image/UI/Material/Item_Enhancement_Ore
     modelPath: 
@@ -98,7 +105,7 @@ MonoBehaviour:
     type: 2
     star: 0
     name: Fine Enhancement Ore
-    description: eeee
+    description: Enhance material
     skillsDescription: Weapon EXP material. Gives 2,000 EXP.
     imagePath: Image/UI/Material/Item_Fine_Enhancement_Ore
     modelPath: 
@@ -109,7 +116,7 @@ MonoBehaviour:
     type: 2
     star: 0
     name: Mystic Enhancement Ore
-    description: eeee
+    description: Enhance material
     skillsDescription: Weapon EXP material. Gives 10,000 EXP.
     imagePath: Image/UI/Material/Item_Mystic_Enhancement_Ore
     modelPath: 

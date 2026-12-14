@@ -7,6 +7,7 @@ public class EnemyStateMachine : StateMachine
     public EnemyMoveState enemyMoveState;
     public EnemyAttackState enemyAttackState;
     public EnemyTakeDamageState enemyTakeDamageState;
+    public EnemyDeadState enemyDeadState;
     private bool quittingAttack;
     public EnemyStateMachine(EnemyControl enemyControl)
     {
@@ -16,6 +17,7 @@ public class EnemyStateMachine : StateMachine
         enemyMoveState = new EnemyMoveState(this);
         enemyAttackState = new EnemyAttackState(this);
         enemyTakeDamageState = new EnemyTakeDamageState(this);
+        enemyDeadState = new EnemyDeadState(this);
         //playerAttackState = new PlayerAttackState(this);
 
         SwitchState(enemyIdleState);

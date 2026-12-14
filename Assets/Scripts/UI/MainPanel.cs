@@ -30,6 +30,7 @@ public class MainPanel : BasePanel
     {
         InitUIName();
         InitClick();
+        UIButtonVisualStyle.Apply(transform, true);
     }
 
     private void InitUIName()

@@ -69,7 +69,7 @@ public class WishPanel : BasePanel
             Destroy(UICenter.GetChild(i).gameObject);
         }
 
-        InventorySlotItem singlePullItem = GameManager.Instance.PullRandom();
+        InventorySlotItem singlePullItem = InventorySlotData.Instance.PullRandom();
 
         Transform wishCellItem = Instantiate(PullItemPrefab.transform, UICenter) as Transform;
 
@@ -84,7 +84,7 @@ public class WishPanel : BasePanel
             Destroy(UICenter.GetChild(i).gameObject);
         }
 
-        List<InventorySlotItem> tenPullsItems = GameManager.Instance.PullRandom10();
+        List<InventorySlotItem> tenPullsItems = InventorySlotData.Instance.PullRandom10();
 
         for (int i = 0; i < tenPullsItems.Count; i++)
         {

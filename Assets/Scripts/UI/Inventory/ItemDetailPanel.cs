@@ -20,8 +20,7 @@ public class ItemDetailPanel : BasePanel
     private InventoryPanel inventoryPanel;
     private InventorySlotItem chosenItem;
     public GameObject MaterialItemPrefab;
-    public int totalExpGain;
-    public Dictionary<string, int> materialUidCountPair;
+    public Dictionary<string, int> materialUidSelectionPair;
 
     private string _chooseUid;
 
@@ -41,7 +40,7 @@ public class ItemDetailPanel : BasePanel
     protected override void Awake()
     {
         base.Awake();
-        controller = new InventoryController();
+        controller = new InventoryController(InventorySlotData.Instance);
         InitUI();
         UIDetailsLayer.gameObject.SetActive(true);
         UIEnhanceLayer.gameObject.SetActive(false);
@@ -52,6 +51,7 @@ public class ItemDetailPanel : BasePanel
     {
         inventoryPanel = UIManager.Instance.GetPanel<InventoryPanel>("InventoryPanel");
         RefreshUI();
+        materialUidSelectionPair = new Dictionary<string, int>();
     }
 
     // Update is called once per frame
@@ -64,11 +64,53 @@ public class ItemDetailPanel : BasePanel
     {
         InitUIName();
         InitClick();
+        UIButtonVisualStyle.Apply(transform, false);
+        ApplyEnhanceLevelStyle();
+    }
+
+    private void ApplyEnhanceLevelStyle()
+    {
+        Text levelText = UIEnhanceLevelLabel.GetComponent<Text>();
+        if (levelText == null)
+        {
+            return;
+        }
+
+        RectTransform levelRect = levelText.rectTransform;
+        levelRect.sizeDelta = new Vector2(240f, 100f);
+        levelText.fontSize = 32;
+        levelText.fontStyle = FontStyle.Bold;
+        levelText.alignment = TextAnchor.MiddleCenter;
+        levelText.horizontalOverflow = HorizontalWrapMode.Overflow;
+        levelText.verticalOverflow = VerticalWrapMode.Overflow;
+        levelText.color = new Color(1f, 0.84f, 0.47f, 1f);
+
+        Shadow shadow = levelText.GetComponent<Shadow>();
+        if (shadow == null)
+        {
+            shadow = levelText.gameObject.AddComponent<Shadow>();
+        }
+        shadow.effectColor = new Color(0.02f, 0.04f, 0.08f, 0.82f);
+        shadow.effectDistance = new Vector2(2f, -3f);
+        shadow.useGraphicAlpha = true;
+
+        Outline outline = levelText.GetComponent<Outline>();
+        if (outline == null)
+        {
+            outline = levelText.gameObject.AddComponent<Outline>();
+        }
+        outline.effectColor = new Color(0.27f, 0.15f, 0.04f, 0.9f);
+        outline.effectDistance = new Vector2(1f, 1f);
+        outline.useGraphicAlpha = true;
     }
 
     private void RefreshUI()
     {
         ChooseUID = inventoryPanel.ChooseUID;
+        int itemId = InventorySlotData.Instance.GetInventoryItemByUId(ChooseUID).id;
+        bool isWeapon =  InventorySlotData.Instance.GetPackageTableItemById(itemId).type == GameConst.InventoryWeaponType;
+        UIEnhanceSwitchButton.gameObject.SetActive(isWeapon);
+        UIEquipButton.gameObject.SetActive(isWeapon);
         RefreshEnhanceLevel();
     }
 
@@ -97,7 +139,7 @@ public class ItemDetailPanel : BasePanel
 
     private void RefreshDetailCard()
     {
-        chosenItem = GameManager.Instance.GetInventoryItemByUId(_chooseUid);
+        chosenItem = InventorySlotData.Instance.GetInventoryItemByUId(_chooseUid);
         UIDetailCard.GetComponent<ItemDetailCard>().Refresh(chosenItem, this);
     }
 
@@ -138,6 +180,7 @@ public class ItemDetailPanel : BasePanel
         {
             Destroy(UIMaterialList.GetChild(i).gameObject);
         }
+        materialUidSelectionPair.Clear();
 
         List<InventorySlotItem> inventoryMaterialItems = controller.GetItemsByType(GameConst.InventoryMaterialType);
         if (inventoryMaterialItems.Count == 0) return;
@@ -146,49 +189,55 @@ public class ItemDetailPanel : BasePanel
         {
             Transform MaterialUIItem = Instantiate(MaterialItemPrefab.transform, UIMaterialList) as Transform;
             MaterialSlotView materialSlotView = MaterialUIItem.GetComponent<MaterialSlotView>();
+
+            materialUidSelectionPair.Add(inventoryMaterialItem.uid, 0);
             materialSlotView.Refresh(inventoryMaterialItem, this);
         }
     }
 
-    public void AddMaterialUidCount(string uid)
+    public bool TrySelectMaterial(string uid)
     {
-        if (materialUidCountPair == null)
+        if (materialUidSelectionPair == null)
         {
-            materialUidCountPair = new Dictionary<string, int>();
+            materialUidSelectionPair = new Dictionary<string, int>();
         }
 
-        if (materialUidCountPair.Count == 0 || !materialUidCountPair.ContainsKey(uid))
+        if (materialUidSelectionPair.Count == 0 || !materialUidSelectionPair.ContainsKey(uid))
         {
-            materialUidCountPair.Add(uid, 1);
+            materialUidSelectionPair.Add(uid, 1);
+            return true;
         }
-        else { materialUidCountPair[uid] += 1; }
-
-        foreach (var item in materialUidCountPair)
-        {
-            Debug.Log("Materials selected: " + item.Key.ToString() + "count: " + ((int)(item.Value)).ToString());
+        else {
+            int materialCountLimit = InventorySlotData.Instance.GetInventoryItemByUId(uid).num;
+            if (materialUidSelectionPair[uid] < materialCountLimit)
+            {
+                materialUidSelectionPair[uid] += 1;
+                return true;
+            }
+            else return false;
         }
     }
 
     private void RefreshEnhanceLevel()
     {
-        totalExpGain = 0;
-        UIEnhanceLevelLabel.GetComponent<Text>().text = "Level " + chosenItem.level.ToString();
+        UIEnhanceLevelLabel.GetComponent<Text>().text = "<size=24>LEVEL</size>\n<size=42>" + chosenItem.level.ToString() + "</size>";
     }
 
     private void ConfirmEnhance()
     {
-        controller.ConfirmWeaponEnhance(chosenItem.uid, totalExpGain);
-        controller.ConsumeMaterials(materialUidCountPair);
-        if (materialUidCountPair.Count > 0)
+        controller.ConfirmWeaponEnhance(chosenItem.uid, materialUidSelectionPair);
+        controller.ConsumeMaterials(materialUidSelectionPair);
+        if (materialUidSelectionPair.Count > 0)
         {
-            foreach (string uid in materialUidCountPair.Keys.ToList())
+            foreach (string uid in materialUidSelectionPair.Keys.ToList())
             {
-                materialUidCountPair[uid] = 0;
+                materialUidSelectionPair[uid] = 0;
             }
         }
 
         RefreshMaterialSlots();
         RefreshEnhanceLevel();
+        RefreshDetailCard();
         InventorySlotData.Instance.SaveInventory();
     }
 }
