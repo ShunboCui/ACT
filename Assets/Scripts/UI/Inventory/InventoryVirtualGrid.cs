@@ -109,7 +109,7 @@ public class InventoryVirtualGrid : MonoBehaviour
             Destroy(childObject);
         }
 
-        while (slotPool.Count <= requiredPoolCount)
+        while (slotPool.Count < requiredPoolCount)
         {
             GameObject slotObject = Instantiate(InventorySlotItemPrefab, scrollContent);
 
@@ -157,7 +157,7 @@ public class InventoryVirtualGrid : MonoBehaviour
             if (i >= requiredPoolCount)
             {
                 slot.gameObject.SetActive(false);
-                break;
+                continue;
             }
 
             int itemIndex = startIndex + i;
