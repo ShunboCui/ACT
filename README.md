@@ -15,6 +15,12 @@
 
 ## 开发日志
 
+### 2026-12-14
+
+- Implement Virtual Grid in inventory panel, dynamically update slot positions and item data based on the current scroll offset.
+- Cache inventory sprites by image path and reuse existing sprites to reduce repeated resource loading.
+- Introduce three inventory scroll modes for performance comparison: Original, Pooled, and Virtual. [Document benchmark results and Unity Profiler screenshots.](Docs/InventoryScrollBenchmark.md)
+
 ### 2026-12-06
 
 - Move inventory methods from GameManager to InventorySlotData
